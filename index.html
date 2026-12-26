@@ -121,20 +121,19 @@
             { value: 'O', label: 'O (例假)' },
         ];
 
-        // --- 整合版：包含 2026 與 2027 所有的國定假日 ---
-        const COMBINED_HOLIDAYS = [
+// --- 整合版：包含 2026 與 2027 所有的國定假日 ---
+         const COMBINED_HOLIDAYS = [
             { date: '2026-01-01', name: '元旦' }, { date: '2026-02-16', name: '小年夜(彈性放假)' }, { date: '2026-02-17', name: '除夕' },
             { date: '2026-02-18', name: '春節' }, { date: '2026-02-19', name: '春節' }, { date: '2026-02-20', name: '春節' },
             { date: '2026-02-27', name: '和平紀念日補假' }, { date: '2026-04-03', name: '兒童節補假' }, { date: '2026-04-06', name: '清明節補假' }, 
             { date: '2026-05-01', name: '勞動節' }, { date: '2026-06-19', name: '端午節' }, { date: '2026-09-25', name: '中秋節' }, { date: '2026-09-28', name: '教師節' }, { date: '2026-10-09', name: '國慶日補假' }, 
-            { date: '2026-10-26', name: '台灣光復節補假' }, { date: '2026-12-25', name: '行憲紀念日' },
             // 2027
             { date: '2027-01-01', name: '元旦' }, { date: '2027-02-04', name: '小年夜(彈性放假)' }, { date: '2027-02-05', name: '除夕' },
             { date: '2027-02-08', name: '春節補假(初一)' }, { date: '2027-02-09', name: '春節補假(初二)' }, { date: '2027-02-10', name: '春節補假(初三)' },
             { date: '2027-03-01', name: '和平紀念日補假' }, { date: '2027-04-05', name: '清明節' }, { date: '2027-04-06', name: '兒童節補假' }, 
-            { date: '2027-04-30', name: '勞動節補假' }, { date: '2027-06-09', name: '端午節' }, { date: '2027-09-15', name: '中秋節' }, { date: '2027-09-28', name: '教師節' }, { date: '2027-10-11', name: '國慶日補假' }, 
+            { date: '2027-04-30', name: '勞動節補假' }, { date: '2027-06-09', name: '端午節' }, { date: '2027-09-15', name: '中秋節' }, { date: '2027-09-28', name: '教師節' }, { date: '2027-10-11', name: '國慶日補假' },
+            { date: '2027-10-25', name: '光復節' }, { date: '2027-12-24', name: '行憲紀念日補假' }, { date: '2027-12-31', name: '元旦補假(2028)' },
         ];
-        
 
         // --- 整合版：連貫的四週變形工時週期 (2025年底 ~ 2028年初) ---
         const COMBINED_CYCLES = [
@@ -151,8 +150,8 @@
             { start: '2027-11-22', end: '2027-12-19' }, { start: '2027-12-20', end: '2028-01-16' },
         ];
 
-        // 記錄只需早班的小年夜日期
-        const SPECIAL_MORNING_ONLY_DATES = ['2026-02-16', '2027-02-04'];
+       // 記錄只需早班的日期（2027除夕提早18:00打烊）
+        const SPECIAL_MORNING_ONLY_DATES = ['2027-02-05'];
 
         const isWeekend = (dateStr) => { const day = new Date(dateStr).getDay(); return day === 0 || day === 6; };
         const isHolidayOrWeekend = (dateStr) => COMBINED_HOLIDAYS.some(h => h.date === dateStr) || isWeekend(dateStr);
@@ -572,7 +571,7 @@
                 return COMBINED_CYCLES.filter(cycle => cycle.start <= currentMonthEnd && cycle.end >= currentMonthStart);
             }, [currentDate]);
 
-            const getValidationErrors = (dateStr) => {
+		const getValidationErrors = (dateStr) => {
                 const errors = []; let morningCount = 0; let eveningCount = 0;
                 staffNames.forEach((_, idx) => {
                     const shift = getShift(dateStr, idx).value;
@@ -580,8 +579,8 @@
                 });
 
                 if (SPECIAL_MORNING_ONLY_DATES.includes(dateStr)) {
-                   if (morningCount !== 1) errors.push('小年夜需且僅需 1 早班');
-                   if (eveningCount !== 0) errors.push('小年夜不需要晚班');
+                   if (morningCount !== 1) errors.push('除夕需且僅需 1 早班');
+                   if (eveningCount !== 0) errors.push('除夕不需要晚班');
                 } else if (isHolidayOrWeekend(dateStr)) {
                     if (morningCount !== 1 || eveningCount !== 1) errors.push('假日需 1早1晚');
                 } else {
@@ -887,7 +886,7 @@
                     </div>
                     <div className="mt-4 text-xs text-gray-500 space-y-1 print:hidden">
                         <p>* 班別規則：B06隔天僅能排A07。</p>
-                        <p>* 人力規則：假日/國定假日需剛好 1早1晚；2026/2/16 或 2027/2/4 (小年夜) 僅需 1早。</p>
+                        <p>* 人力規則：假日/國定假日需剛好 1早1晚；2027/2/5 (除夕) 僅需 1早。</p>
                         <p>* 標示說明：<span className="text-red-600">紅色字體</span>為 H/R/O，<span className="bg-blue-100 px-1 rounded">淺藍底色</span>為預排請假。</p>
                         <p>* 週期標示：黃色粗線與底色標示四週變形工時的結算日 (如 1/18, 2/15...)。</p>
                         <p>* 複製功能提示：啟用快速複製後，<span className="font-bold text-green-700">點擊空白格可複製清除功能</span>；<span className="font-bold text-green-700">按住 Shift + 點擊</span>可選取連續範圍進行複製。</p>
